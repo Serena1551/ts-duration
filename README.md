@@ -1,15 +1,14 @@
 # Duration parse/format
 
-Unlike Python's `datetime.timedelta` which handles interval math natively, TypeScript forces you to write this parser yourself, which seems trivial until you hit edge cases like negative durations, integer overflow, or malformed input that crashes your application. This implementation relies strictly on the TypeScript standard library, avoiding external dependencies that might introduce unpatched vulnerabilities or break your build pipeline when a maintainer abandons the project.
+Parsing human-readable time strings like '1h30m' into integer seconds seems trivial until you encounter edge cases like negative durations, integer overflow on massive inputs, or ambiguous unit overlaps. I typically prefer Python's standard library for this kind of backend text parsing, but this specific TypeScript implementation restricts itself to built-in modules to avoid pulling in unvetted external dependencies. You must weigh the operational convenience of a zero-dependency parser against the risk of unhandled format exceptions when a client inevitably submits malformed strings. Consider the following trade-offs before integrating this into your data layer.
 
-| Approach | Failure Mode | Hard Limit |
+| Strategy | Dependency Footprint | Failure Mode Risk |
 |---|---|---|
-| Regex parsing | Catastrophic backtracking on malicious input | O(N^2) time complexity on bad strings |
-| Strict state machine | Rejects valid but weirdly spaced inputs | High maintenance burden for new units |
-| External library | Supply chain attacks, version drift | Adds unnecessary bytes to your bundle |
-
-You will find the test suite located adjacent to the core implementation, which you should execute to verify the boundary conditions and concrete parsing behaviors before trusting it with your production cron schedules.
+| Stdlib Regex | Zero | High (manual validation required) |
+| External Package | High | Low (adds supply chain risk) |
 
 ```
 duration.ts
 ```
+
+Executing the TypeScript test suite adjacent to the core implementation provides the most reliable verification of these boundary conditions. This ensures you understand exactly where the parser throws an exception rather than relying on optimistic assumptions about client input validity.
